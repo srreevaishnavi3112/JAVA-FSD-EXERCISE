@@ -1,0 +1,11 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: fsd17-approval-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - fsd17_mongo_data:/data/db
+
+volumes:
+  fsd17_mongo_data:
