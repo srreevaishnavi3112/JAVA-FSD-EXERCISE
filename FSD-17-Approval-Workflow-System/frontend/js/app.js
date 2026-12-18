@@ -13,6 +13,9 @@
     const tabRegister = document.getElementById("tab-register");
     const apiUrlInput = document.getElementById("api-url-input");
     const saveApiUrlBtn = document.getElementById("save-api-url-btn");
+    const apiStatusEl = document.getElementById("api-status");
+    const loginSubmitBtn = document.getElementById("login-submit-btn");
+    const registerSubmitBtn = document.getElementById("register-submit-btn");
 
     const creatorStatusFilter = document.getElementById("creator-status-filter");
     const approverStatusFilter = document.getElementById("approver-status-filter");
@@ -216,15 +219,31 @@
     tabLogin.addEventListener("click", () => switchAuthTab("login"));
     tabRegister.addEventListener("click", () => switchAuthTab("register"));
 
+    async function checkBackendHealth() {
+        apiStatusEl.textContent = "Checking / waking backend server (free tier may take ~60s)...";
+        apiStatusEl.className = "api-status checking";
+        try {
+            await window.ApiClient.health();
+            apiStatusEl.textContent = `Backend Online (${window.AppConfig.getApiBaseUrl()})`;
+            apiStatusEl.className = "api-status ready";
+        } catch (err) {
+            apiStatusEl.textContent = `Backend waking or unreachable: ${err.message}`;
+            apiStatusEl.className = "api-status error";
+        }
+    }
+
     apiUrlInput.value = window.AppConfig.getApiBaseUrl();
     saveApiUrlBtn.addEventListener("click", () => {
         const updated = window.AppConfig.setApiBaseUrl(apiUrlInput.value);
         apiUrlInput.value = updated;
         showToast(`Backend API URL updated to ${updated}`);
+        checkBackendHealth();
     });
 
     loginForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.textContent = "Signing in... (waking server if idle)";
         try {
             const res = await window.ApiClient.login({
                 email: document.getElementById("login-email").value.trim(),
@@ -237,11 +256,16 @@
             renderRoleView();
         } catch (err) {
             showToast(err.message, "error");
+        } finally {
+            loginSubmitBtn.disabled = false;
+            loginSubmitBtn.textContent = "Login";
         }
     });
 
     registerForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        registerSubmitBtn.disabled = true;
+        registerSubmitBtn.textContent = "Creating account... (waking server if idle)";
         try {
             const res = await window.ApiClient.register({
                 name: document.getElementById("reg-name").value.trim(),
@@ -255,6 +279,9 @@
             switchAuthTab("login");
         } catch (err) {
             showToast(err.message, "error");
+        } finally {
+            registerSubmitBtn.disabled = false;
+            registerSubmitBtn.textContent = "Register";
         }
     });
 
@@ -306,6 +333,7 @@
     });
 
     async function init() {
+        checkBackendHealth();
         const token = window.ApiClient.getToken();
         if (token) {
             try {

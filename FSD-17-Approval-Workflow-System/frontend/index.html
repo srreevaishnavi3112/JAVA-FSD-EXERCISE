@@ -50,7 +50,7 @@
                         <input id="login-password" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
                     </label>
 
-                    <button class="btn btn-primary" type="submit">Login</button>
+                    <button id="login-submit-btn" class="btn btn-primary" type="submit">Login</button>
                 </form>
 
                 <!-- Register Form -->
@@ -81,7 +81,7 @@
                         </select>
                     </label>
 
-                    <button class="btn btn-primary" type="submit">Register</button>
+                    <button id="register-submit-btn" class="btn btn-primary" type="submit">Register</button>
                 </form>
 
                 <div class="api-config-row">
@@ -90,6 +90,7 @@
                         <input id="api-url-input" type="url" placeholder="http://localhost:8080" />
                         <button id="save-api-url-btn" class="btn btn-secondary btn-sm" type="button">Apply</button>
                     </label>
+                    <p id="api-status" class="api-status checking">Waking up / checking backend connection...</p>
                 </div>
             </div>
         </main>

@@ -34,10 +34,15 @@
             headers["Authorization"] = `Bearer ${token}`;
         }
 
-        const res = await fetch(`${baseUrl}${path}`, {
-            ...options,
-            headers
-        });
+        let res;
+        try {
+            res = await fetch(`${baseUrl}${path}`, {
+                ...options,
+                headers
+            });
+        } catch {
+            throw new Error(`Cannot reach backend (${baseUrl}). If deployed on Render Free Tier, wait ~60s for the server to wake up and try again.`);
+        }
 
         let payload = null;
         try {
@@ -67,6 +72,7 @@
         setSession,
         clearSession,
         getStoredUser,
+        health: () => request("/api/health"),
         register: (body) => request("/api/auth/register", { method: "POST", body: JSON.stringify(body) }),
         login: (body) => request("/api/auth/login", { method: "POST", body: JSON.stringify(body) }),
         me: () => request("/api/auth/me"),
