@@ -1,3 +1,0 @@
-package com.ridehailing.notification;
-public enum RideEvent
-{ CAPTAIN_ASSIGNED, RIDE_STARTED, RIDE_COMPLETED, PAYMENT_SUCCESS, PAYMENT_FAILED, RIDE_CANCELLED }
